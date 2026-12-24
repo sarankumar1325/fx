@@ -9,11 +9,23 @@ const console = {
       } else if (typeof arg === 'string') {
         parts.push(arg)
       } else {
-        parts.push(JSON.stringify(arg, null, 2))
+        parts.push(__logJSON__(arg))
       }
     }
     println(parts.join(' '))
   },
+}
+
+// __logJSON__ is JSON.stringify, which throws on a BigInt: a value with one,
+// as big integers in the input are, prints the way fx prints its output.
+function __logJSON__(x) {
+  let hasBigInt = false
+  const json = JSON.stringify(x, (key, value) => {
+    if (typeof value !== 'bigint') return value
+    hasBigInt = true
+    return null
+  }, 2)
+  return hasBigInt ? __stringify__(x).trimEnd() : json
 }
 
 const skip = Symbol('skip')

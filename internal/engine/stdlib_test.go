@@ -652,6 +652,14 @@ func TestList(t *testing.T) {
 		assert.Len(t, *output, 1)
 	})
 
+	t.Run("list with integers beyond 64 bits", func(t *testing.T) {
+		*output = []string{}
+		result, err := vm.RunString(`list([12345678901234567890n, 1]) === skip`)
+		require.NoError(t, err)
+		assert.True(t, result.Export().(bool))
+		assert.Equal(t, []string{"12345678901234567890", "1"}, *output)
+	})
+
 	t.Run("list non-array error", func(t *testing.T) {
 		_, err := vm.RunString("list('hello')")
 		assert.Error(t, err)
@@ -727,6 +735,9 @@ func TestConsoleLog(t *testing.T) {
 		{"log object", "console.log({a: 1})", []string{"{\n  \"a\": 1\n}"}},
 		{"log undefined", "console.log(undefined)", []string{"undefined"}},
 		{"log multiple args", "console.log('a', 'b')", []string{"a b"}},
+		{"log bigint", "console.log(12345678901234567890n)", []string{"12345678901234567890"}},
+		{"log nested bigint", "console.log('a', {b: [12345678901234567890n]})", []string{"a {\n  \"b\": [\n    12345678901234567890\n  ]\n}"}},
+		{"log date", "console.log(new Date(0))", []string{"\"1970-01-01T00:00:00.000Z\""}},
 	}
 
 	for _, tc := range tests {
