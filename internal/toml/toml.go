@@ -309,8 +309,7 @@ func writeJSON(w io.Writer, n jnode) error {
 				}
 			}
 			// key
-			kb, _ := json.Marshal(f.key)
-			if _, err := w.Write(kb); err != nil {
+			if _, err := io.WriteString(w, engine.Quote(f.key)); err != nil {
 				return err
 			}
 			if _, err := io.WriteString(w, ":"); err != nil {

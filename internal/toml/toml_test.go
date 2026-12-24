@@ -308,3 +308,14 @@ c = { d = +nan }
 	require.NoError(t, err)
 	assertJSONBytesEqual(t, got, `{"a":Infinity,"b":[-Infinity,NaN,1.5],"c":{"d":NaN}}`)
 }
+
+func TestToJSON_KeysAreNotHTMLEscaped(t *testing.T) {
+	in := []byte(`"a&b" = "a&b"
+"q\"\n" = 1
+["<x>".y]
+z = { "c>d" = 2 }
+`)
+	got, err := ToJSON(in)
+	require.NoError(t, err)
+	assertJSONBytesEqual(t, got, `{"a&b":"a&b","q\"\n":1,"<x>":{"y":{"z":{"c>d":2}}}}`)
+}
